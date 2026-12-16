@@ -7,8 +7,8 @@ Application Laravel de consultation et de gestion d'animes et de mangas, réalis
 ## Installation
 
 ```bash
-git clone https://github.com/marietiers59/Otaku-List.git
-cd Otaku-List
+git clone https://gitlab.univ-artois.fr/marie_tiers/projet-otaku-list_groupe-b4_r3.01-03.git
+cd projet-otaku-list_groupe-b4_r3.01-03
 composer install
 npm install
 cp .env.example .env
@@ -33,15 +33,16 @@ Les e-mails (lien de réinitialisation du mot de passe) partent vers Mailpit, qu
 
 ## Jalons
 
-Version finale, rendue le 13 décembre 2026 : [parcourir cette version](https://github.com/marietiers59/Otaku-List/tree/8f4d1092231fe14ddd0b7aabc9361452dd90a05a). Le travail d'équipe (tickets, merge requests et étiquettes intermédiaires citées plus bas) s'est déroulé sur le GitLab de l'université ; ce dépôt en présente le résultat.
-
-| Jalon | État |
-| --- | --- |
-| 1. Fondations | Rendu le 1er novembre 2026, puis corrigé (#53 à #59) |
-| 2. Authentification | Rendu le 15 novembre 2026, puis corrigé (#62 à #73) |
-| 3. CRUD et contrôle d'accès | Rendu le 22 novembre 2026, puis corrigé (#81 à #84, #87) |
-| 4. Studios, épisodes, médias | Terminé le 29 novembre 2026 |
-| 5. Genres, avis, lectures | Rendu le 13 décembre 2026 (#40 à #42, #44 à #48, #89) ; le choix des genres dans le formulaire d'une œuvre (#43) n'a pas été livré |
+| Jalon | Tag | État |
+| --- | --- | --- |
+| 1. Fondations (premier rendu) | [jalon-1](https://gitlab.univ-artois.fr/marie_tiers/projet-otaku-list_groupe-b4_r3.01-03/-/tags/jalon-1) | Rendu le 1er novembre 2026 |
+| 1. Fondations (corrigé) | [jalon-1.1](https://gitlab.univ-artois.fr/marie_tiers/projet-otaku-list_groupe-b4_r3.01-03/-/tags/jalon-1.1) | Corrections demandées au rendu (#53 à #59) |
+| 2. Authentification | [Jalon-2](https://gitlab.univ-artois.fr/marie_tiers/projet-otaku-list_groupe-b4_r3.01-03/-/tags/Jalon-2) | Rendu le 15 novembre 2026 |
+| 2. Authentification (corrigé) | [jalon-2.1](https://gitlab.univ-artois.fr/marie_tiers/projet-otaku-list_groupe-b4_r3.01-03/-/tags/jalon-2.1) | Corrections demandées au retour du 18 novembre (#62 à #73) |
+| 3. CRUD et contrôle d'accès | [jalon-3](https://gitlab.univ-artois.fr/marie_tiers/projet-otaku-list_groupe-b4_r3.01-03/-/tags/jalon-3) | Rendu le 22 novembre 2026 (gestion des utilisateurs : liste seulement) |
+| 3. CRUD et contrôle d'accès (corrigé) | [jalon-3.1](https://gitlab.univ-artois.fr/marie_tiers/projet-otaku-list_groupe-b4_r3.01-03/-/tags/jalon-3.1) | Corrections demandées à l'oral du 26 novembre (#81 à #84) et à celui du 10 décembre (#87) |
+| 4. Studios, épisodes, médias | [Jalon_4](https://gitlab.univ-artois.fr/marie_tiers/projet-otaku-list_groupe-b4_r3.01-03/-/tags/Jalon_4) | Terminé le 29 novembre 2026 |
+| 5. Genres, avis, lectures | [jalon-5](https://gitlab.univ-artois.fr/marie_tiers/projet-otaku-list_groupe-b4_r3.01-03/-/tags/jalon-5) | Rendu le 13 décembre 2026 : genres, lectures et avis (#40 à #42, #44 à #48, #89) ; le choix des genres dans le formulaire d'une œuvre (#43) n'a pas été livré |
 
 ## Qui a fait quoi
 
@@ -92,8 +93,15 @@ Version finale, rendue le 13 décembre 2026 : [parcourir cette version](https://
 - *Partie d'Aurora (#81, #83).* Le prof a demandé de sortir les règles de validation du contrôleur. Elles sont maintenant dans `OeuvreRequest` (`php artisan make:request OeuvreRequest`), écrites une seule fois pour `store` et `update`. Le contrôleur reçoit `OeuvreRequest` à la place de `Request` : Laravel valide avant d'exécuter la méthode, et renvoie vers le formulaire avec les erreurs si une règle échoue. `authorize()` renvoie `true` : les droits restent vérifiés par `OeuvrePolicy`. **Difficulté** : la validation passe donc avant la vérification des droits ; un utilisateur sans droit qui envoie des données invalides voit les erreurs de validation et non un 403, sans que rien ne soit enregistré.
 - *Partie de Marie (#87), après l'oral du 10 décembre.* La question 3.2 réservait la fiche d'une œuvre (`oeuvres.show`) aux membres connectés, ce que nous avions appliqué (#29). À l'oral, l'enseignant a demandé qu'un visiteur puisse l'ouvrir depuis la liste : `show` rejoint `index` dans les routes publiques. Elles sont déclarées après le groupe `auth`, sinon `/oeuvres/create` serait pris pour la fiche d'une œuvre nommée « create » (le bug déjà rencontré en #25). Le test du visiteur redirigé vers la connexion est remplacé par un test qui vérifie qu'il voit la fiche.
 
+**Difficultés rencontrées par l'équipe**
+
+- Perte d'un membre : Ikram a quitté le groupe à sa demande le 12 novembre 2026 ; nous avons poursuivi à trois.
+- Mauvaise communication persistante entre les membres.
+- Délais avant la création des merge requests, puis avant leur validation. Ces attentes s'avèrent parfois bloquantes pour les autres membres, d'autant qu'une personne sur les trois est presque toujours absente pendant une période de travail.
+- Autonomie inégale dans le travail à distance : en dehors des moments où nous travaillons ensemble, certaines tâches attribuées restent en attente sans que la personne concernée ne signale de blocage. Nous devons mettre en place des points de suivi réguliers pour détecter ces blocages plus tôt.
+
 ### Jalon 4 : Studios, épisodes et médias
-**Studios (#33).** Table `studios` (nom, pays, année de fondation) avec fabrique et seeder, et clé étrangère `studio_id` dans `oeuvres` à la place de l'ancien champ texte : développés par Ikram, puis vérifiés et clôturés par Marie.
+**Studios (#33).** Table `studios` (nom, pays, année de fondation) avec fabrique et seeder, et clé étrangère `studio_id` dans `oeuvres` à la place de l'ancien champ texte : développés par Ikram avant son départ (commit du 1er novembre), ticket repris par Marie pour la vérification et la clôture.
 
 **Épisodes : partie de Marie (#34, #35, MR !60 et !61).**
 - *Choix techniques.* La table `episodes` relie chaque épisode à son œuvre (`oeuvre_id`, supprimé avec elle grâce à `cascadeOnDelete`) et à la personne qui l'a créé (`user_id`, mis à `null` si le compte disparaît, pour garder l'épisode). Le seeder crée jusqu'à 5 épisodes par œuvre, numérotés à partir de 1, au nom du compte contributeur ; il passe donc après celui des œuvres. Les routes sont imbriquées et « shallow » (`Route::resource('oeuvres.episodes')->except('index')->shallow()`) : seul l'ajout passe par l'URL de l'œuvre, la fiche, la modification et la suppression ont une adresse courte `/episodes/{id}`. L'œuvre vient de l'URL et l'auteur de la personne connectée, jamais du formulaire : on ne peut ni rattacher un épisode à une autre œuvre, ni le créer au nom de quelqu'un d'autre. `EpisodePolicy` réserve l'ajout aux contributeurs et à l'administrateur, la modification et la suppression à l'administrateur et au contributeur qui a créé l'épisode. Les vues reprennent le modèle des œuvres : composants `episode-fields` et `episode-delete`, bouton « Ajouter un épisode » derrière `@can`.
@@ -121,4 +129,4 @@ Version finale, rendue le 13 décembre 2026 : [parcourir cette version](https://
 **Lectures, avis et mot de passe : partie de Marie (#44 à #48, #89, clôture #49).**
 - *Choix techniques.* Une lecture ou un avis n'a pas de colonne `id` : les routes portent les deux clés (`/lectures/{oeuvre}/{user}`, `/avis/{oeuvre}/{user}`) et les contrôleurs passent par la relation (`attach`, `updateExistingPivot`, `detach`). `LecturePolicy` et `AvisPolicy` réservent la modification et la suppression à leur auteur ; l'administrateur garde tous les droits grâce à `Gate::before`. `LectureRequest` refuse d'ajouter deux fois la même œuvre à ses lectures et `AvisRequest` refuse un second avis sur la même œuvre (méthode `after()`), en plus de la clé primaire. Les lectures se gèrent depuis le profil, dans une fenêtre modale en Alpine (composants `fenetre-modale`, `lecture-card`, `liste-lectures`). Les avis se déposent depuis la fiche d'une œuvre, ou depuis une lecture pas encore notée (`avis-fenetre`), et le profil liste « Mes avis ». Fonctionnalité en plus (question 5.1) : un œil affiche ou masque le mot de passe à la connexion, à l'inscription et à la réinitialisation (composant `mot-de-passe`).
 - *Difficultés.* Sans identifiant à mettre dans l'URL, il a fallu deux paramètres de route pour désigner une lecture ou un avis. La MR de #47 a été fusionnée avant son dernier commit, repris dans #89.
-- *Recul critique.* Le choix des genres d'une œuvre dans son formulaire (#43) n'a pas été livré avant le rendu : les genres sont en base grâce au seeder, mais ne se choisissent pas depuis le site.
+- *Recul critique.* Le choix des genres d'une œuvre dans son formulaire (#43, attribué à Thibault) n'a pas été livré avant le rendu : les genres sont en base grâce au seeder, mais ne se choisissent pas depuis le site. Faute de relecteur disponible le soir du rendu, les dernières merge requests (!87 à !89) ont été fusionnées par Marie.

@@ -15,7 +15,8 @@ FROM node:24-alpine AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
-COPY vite.config.js ./
+# .gitignore : sans lui, Tailwind lirait aussi vendor/ et ajouterait des classes inutiles.
+COPY vite.config.js .gitignore ./
 COPY resources ./resources
 # Tailwind lit aussi les classes écrites en PHP (couleurs des alertes dans app/View/Components).
 COPY app ./app
