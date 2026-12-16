@@ -6,6 +6,9 @@
 <x-partials.head />
 <body class="bg-gray-50 text-gray-800">
 <x-partials.header />
+@env('demo')
+    <x-partials.bandeau-demo />
+@endenv
 
 <main class="mx-auto max-w-md p-4">
     <x-partials.flash-messages />

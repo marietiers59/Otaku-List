@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+tests
+tests-navigateur-hors-enonce
+bootstrap/cache/*.php
+database/database.sqlite
+public/build
+public/storage
+storage/logs/*
+storage/framework/views/*
