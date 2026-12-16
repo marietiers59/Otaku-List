@@ -17,6 +17,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY vite.config.js ./
 COPY resources ./resources
+# Tailwind lit aussi les classes écrites en PHP (couleurs des alertes dans app/View/Components).
+COPY app ./app
 COPY public ./public
 COPY --from=vendor /app/vendor ./vendor
 RUN npm run build
