@@ -8,6 +8,6 @@ mkdir -p /tmp/storage/app/public /tmp/storage/logs \
 touch "$DB_DATABASE"
 
 composer dump-autoload --optimize --no-interaction
-php artisan migrate --force --seed --seeder='Database\Seeders\DemoSeeder'
+php artisan migrate --force --seed
 php artisan view:cache
 mv /tmp/storage demo-data

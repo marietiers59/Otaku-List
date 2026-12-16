@@ -26,7 +26,7 @@ RUN npm run build
 FROM dunglas/frankenphp:1-php8.4-alpine AS base
 WORKDIR /app
 ENV APP_NAME=OtakuList \
-    APP_ENV=demo \
+    APP_ENV=production \
     APP_DEBUG=false \
     APP_LOCALE=fr \
     APP_FALLBACK_LOCALE=en \

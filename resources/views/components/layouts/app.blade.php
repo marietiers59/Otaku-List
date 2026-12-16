@@ -5,9 +5,6 @@
 <x-partials.head />
 <body class="bg-gray-50 text-gray-800">
 <x-partials.header />
-@env('demo')
-    <x-partials.bandeau-demo />
-@endenv
 
 <main class="p-4">
     {{-- Messages flash : stockés en session pour la requête suivante seulement (par exemple après une redirection) --}}

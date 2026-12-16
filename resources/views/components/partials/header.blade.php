@@ -4,7 +4,7 @@
 @endphp
 <header class="p-4 bg-white shadow">
     {{-- Barre de navigation --}}
-    <nav class="flex flex-wrap items-center gap-4">
+    <nav class="flex items-center gap-4">
         <a href="{{ route('accueil') }}" class="{{ $lien('accueil') }}"><i class="fa-solid fa-house"></i> Accueil</a>
         <a href="{{ route('oeuvres.index') }}" class="{{ $lien('oeuvres.*') }}"><i class="fa-solid fa-book-open"></i> Oeuvres</a>
         <a href="{{ route('presentation') }}" class="{{ $lien('presentation') }}"><i class="fa-solid fa-circle-info"></i> Présentation</a>
