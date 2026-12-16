@@ -5,32 +5,22 @@ namespace App\Policies;
 use App\Models\Oeuvre;
 use App\Models\User;
 
+/** L'administrateur est autorisé avant d'arriver ici, par Gate::before (AppServiceProvider) */
 class OeuvrePolicy
 {
-    /** Liste et détail : ouverts à tous (le détail sera réservé aux connectés en #29, par middleware) */
-    public function viewAny(?User $user): bool
-    {
-        return true;
-    }
-
-    public function view(?User $user, Oeuvre $oeuvre): bool
-    {
-        return true;
-    }
-
-    /** Ajouter, modifier, supprimer : contributeurs et administrateurs seulement */
+    /** Ajouter, modifier, supprimer : les contributeurs */
     public function create(User $user): bool
     {
-        return $user->hasRole('contributeur', 'admin');
+        return $user->hasRole(User::ROLE_CONTRIBUTEUR);
     }
 
     public function update(User $user, Oeuvre $oeuvre): bool
     {
-        return $user->hasRole('contributeur', 'admin');
+        return $user->hasRole(User::ROLE_CONTRIBUTEUR);
     }
 
     public function delete(User $user, Oeuvre $oeuvre): bool
     {
-        return $user->hasRole('contributeur', 'admin');
+        return $user->hasRole(User::ROLE_CONTRIBUTEUR);
     }
 }

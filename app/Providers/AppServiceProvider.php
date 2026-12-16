@@ -21,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('manage-users', fn (User $user) => $user->hasRole('admin'));
+// L'administrateur a tous les droits ; pour les autres, null laisse décider la policy ou la gate
+        Gate::before(fn (User $user) => $user->hasRole(User::ROLE_ADMINISTRATEUR) ? true : null);
+        Gate::define('manage-users', fn (User $user) => false); // seul l'admin, déjà autorisé ci-dessus
     }
 }

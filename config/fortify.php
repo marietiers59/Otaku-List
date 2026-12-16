@@ -2,6 +2,10 @@
 
 use Laravel\Fortify\Features;
 
+/**
+ * Fortify s'occupe de gérer l'authentification.
+ * Ce fichier permet de configurer les options de Fortify
+ */
 return [
 
     /*
@@ -73,6 +77,7 @@ return [
     |
     */
 
+    //On redirige l’utilisateur vers la page d’accueil.
     'home' => '/',
 
     /*
@@ -116,8 +121,6 @@ return [
 
     'limiters' => [
         'login' => 'login',
-        'two-factor' => 'two-factor',
-        'passkeys' => 'passkeys',
     ],
 
     /*
@@ -135,23 +138,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Passkeys
-    |--------------------------------------------------------------------------
-    |
-    | These settings configure Fortify's passkey (WebAuthn) support. Passkeys
-    | allow users to sign in without needing to remember credentials since
-    | they use public-key cryptography - making them immune to breaches.
-    |
-    */
-
-    'passkeys' => [
-        'relying_party_id' => parse_url(config('app.url'), PHP_URL_HOST),
-        'allowed_origins' => [config('app.url')],
-        'timeout' => 60000,
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
     | Features
     |--------------------------------------------------------------------------
     |
@@ -161,20 +147,14 @@ return [
     |
     */
 
+    /**
+     * On active les fonctionnalités suivantes: inscription et connexion des utilisateurs
+     * Cela nous permets de gérer l’inscription, la connexion, la réinitialisation et la modification du mot de passe.
+     */
     'features' => [
         Features::registration(),
-        // Features::resetPasswords(),
-        // Features::emailVerification(),
-        // Features::updateProfileInformation(),
-        // Features::updatePasswords(),
-        // Features::twoFactorAuthentication([
-        //     'confirm' => true,
-        //     'confirmPassword' => true,
-        //     // 'window' => 0,
-        // ]),
-        // Features::passkeys([
-        //     'confirmPassword' => true,
-        // ]),
+        Features::resetPasswords(),
+        Features::updatePasswords(),
     ],
 
 ];

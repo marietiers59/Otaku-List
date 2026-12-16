@@ -26,3 +26,12 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 .idea/
+CLAUDE.md
+AGENTS.md
+arborescence-*.txt
+
+# Tests de bout en bout Playwright (hors énoncé) : on suit le code, pas les paquets, les rapports ni la sauvegarde de la base
+/tests-navigateur-hors-enonce/node_modules/
+/tests-navigateur-hors-enonce/test-results/
+/tests-navigateur-hors-enonce/playwright-report/
+/tests-navigateur-hors-enonce/.sauvegarde-base/

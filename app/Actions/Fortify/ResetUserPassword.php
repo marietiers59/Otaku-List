@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
 
+/**
+ * Fortify s'occupe de gérer l'authentification.
+ * On écrit ici le fonctionnement/la logique nécessaire pour réinitialiser le mot de passe d'un utilisateur
+ */
 class ResetUserPassword implements ResetsUserPasswords
 {
     use PasswordValidationRules;

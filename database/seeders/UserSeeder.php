@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::factory()->create(['name' => 'Utilisateur Test', 'email' => 'test@example.com']);
-        User::factory()->create(['name' => 'Contributeur Test', 'email' => 'contributeur@example.com', 'role' => 'contributeur']);
-        User::factory()->create(['name' => 'Admin Test', 'email' => 'admin@example.com', 'role' => 'admin']);
+        User::factory()->create(['name' => 'Contributeur Test', 'email' => 'contributeur@example.com', 'role' => User::ROLE_CONTRIBUTEUR]);
+        User::factory()->create(['name' => 'Admin Test', 'email' => 'admin@example.com', 'role' => User::ROLE_ADMINISTRATEUR]);
     }
 }

@@ -1,9 +1,19 @@
-@props(['oeuvre' => null])
+@use('App\Models\Oeuvre')
+@props(['oeuvre' => null, 'studios' => []])
 
 <div>
     <label for="titre" class="block text-sm font-medium">Titre</label>
     <input id="titre" name="titre" type="text" value="{{ old('titre', $oeuvre?->titre) }}" required
            class="mt-1 w-full rounded border border-gray-300 p-2">
+</div>
+
+<div>
+    <label for="type" class="block text-sm font-medium">Type</label>
+    <select id="type" name="type" required class="mt-1 w-full rounded border border-gray-300 p-2">
+        @foreach (Oeuvre::TYPES as $valeur => $libelle)
+            <option value="{{ $valeur }}" @selected(old('type', $oeuvre?->type) === $valeur)>{{ $libelle }}</option>
+        @endforeach
+    </select>
 </div>
 
 <div>
@@ -21,7 +31,7 @@
     <div>
         <label for="status" class="block text-sm font-medium">Statut</label>
         <select id="status" name="status" required class="mt-1 w-full rounded border border-gray-300 p-2">
-            @foreach (['en_cours' => 'En cours', 'termine' => 'Terminé', 'a_venir' => 'À venir'] as $valeur => $libelle)
+            @foreach (Oeuvre::STATUTS as $valeur => $libelle)
                 <option value="{{ $valeur }}" @selected(old('status', $oeuvre?->status) === $valeur)>{{ $libelle }}</option>
             @endforeach
         </select>
@@ -36,9 +46,13 @@
 
 <div class="grid gap-4 md:grid-cols-2">
     <div>
-        <label for="studio" class="block text-sm font-medium">Studio</label>
-        <input id="studio" name="studio" type="text" value="{{ old('studio', $oeuvre?->studio) }}" required
-               class="mt-1 w-full rounded border border-gray-300 p-2">
+        <label for="studio_id" class="block text-sm font-medium">Studio</label>
+        <select id="studio_id" name="studio_id" class="mt-1 w-full rounded border border-gray-300 p-2">
+            <option value="">Non renseigné</option>
+            @foreach ($studios as $studio)
+                <option value="{{ $studio->id }}" @selected(old('studio_id', $oeuvre?->studio_id) == $studio->id)>{{ $studio->name }}</option>
+            @endforeach
+        </select>
     </div>
     <div>
         <label for="note" class="block text-sm font-medium">Note (de 0 à 5)</label>
@@ -48,8 +62,28 @@
     </div>
 </div>
 
-<div>
-    <label for="image" class="block text-sm font-medium">Adresse de l'image (facultatif)</label>
-    <input id="image" name="image" type="url" value="{{ old('image', $oeuvre?->image) }}"
-           class="mt-1 w-full rounded border border-gray-300 p-2">
+<div class="space-y-3">
+    <div>
+        <label for="image_fichier" class="block text-sm font-medium">Image : fichier (jpg, png, gif ou webp, 2 Mo maximum)</label>
+        <input id="image_fichier" name="image_fichier" type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+               class="mt-1 w-full rounded border border-gray-300 p-2">
+    </div>
+
+    <div>
+        <label for="image" class="block text-sm font-medium">ou adresse d'une image (facultatif ; le fichier est prioritaire)</label>
+        {{-- Un fichier local n'est pas une adresse : on ne le met pas dans ce champ de type « url » --}}
+        <input id="image" name="image" type="url"
+               value="{{ old('image', $oeuvre?->aImageLocale() ? null : $oeuvre?->image) }}"
+               class="mt-1 w-full rounded border border-gray-300 p-2">
+    </div>
+
+    @if ($oeuvre?->image)
+        <div class="flex items-center gap-3">
+            <div class="w-20"><x-oeuvre-image :oeuvre="$oeuvre" /></div>
+            <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="supprimer_image" value="1" class="rounded border-gray-300">
+                Supprimer l'image actuelle
+            </label>
+        </div>
+    @endif
 </div>

@@ -2,90 +2,118 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\FiltreOeuvreRequest;
+use App\Http\Requests\OeuvreRequest;
 use App\Models\Oeuvre;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cookie;
+use App\Models\Studio;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Arr;
 
-class OeuvreController extends Controller
+class OeuvreController extends Controller implements HasMiddleware
 {
-    public function index(Request $request)
-    {
-        // #8 : sans filtre dans l'URL, on reprend celui mémorisé dans le cookie
-        $source = $request->hasAny(['status', 'annee'])
-            ? $request->query()
-            : (json_decode($request->cookie('filtre_oeuvres', '[]'), true) ?: []);
-
-        $filtres = [
-            'status' => in_array($source['status'] ?? null, array_keys(Oeuvre::STATUTS), true) ? $source['status'] : null,
-            'annee' => filter_var($source['annee'] ?? null, FILTER_VALIDATE_INT) ?: null,
-        ];
-
-        $oeuvres = Oeuvre::filtre($filtres['status'], $filtres['annee'])->orderBy('titre')->get();
-        $annees = Oeuvre::orderByDesc('annee')->distinct()->pluck('annee');
-
-        // #8 : on mémorise le filtre 30 jours, ou on l'efface s'il est vide
-        if (array_filter($filtres)) {
-            Cookie::queue('filtre_oeuvres', json_encode($filtres), 60 * 24 * 30);
-        } else {
-            Cookie::queue(Cookie::forget('filtre_oeuvres'));
-        }
-
-        return view('oeuvres.index', compact('oeuvres', 'filtres', 'annees'));
-    }
-
-    public function show(Oeuvre $oeuvre)
-    {
-        return view('oeuvres.show', compact('oeuvre'));
-    }
-
-    public function create()
-    {
-        $this->authorize('create', Oeuvre::class);
-        return view('oeuvres.create');
-    }
-
-    /** Règles communes à la création et à la modification */
-    private function regles(): array
+    /**
+     * Les droits sont déclarés ici, une seule fois : OeuvrePolicy décide, l'administrateur passe par Gate::before.
+     * La route show n'a pas de règle : la fiche est publique, comme la liste (remarque de l'oral du 10/12).
+     */
+    public static function middleware(): array
     {
         return [
-            'titre' => ['required', 'string', 'max:255'],
-            'synopsis' => ['required', 'string'],
-            'annee' => ['required', 'integer', 'between:1900,2100'],
-            'status' => ['required', 'in:' . implode(',', array_keys(Oeuvre::STATUTS))],
-            'nb_episodes_tomes' => ['nullable', 'integer', 'min:1'],
-            'studio' => ['required', 'string', 'max:255'],
-            'image' => ['nullable', 'url', 'max:255'],
-            'note' => ['required', 'numeric', 'between:0,5'],
+            new Middleware('can:create,' . Oeuvre::class, only: ['create', 'store']),
+            new Middleware('can:update,oeuvre', only: ['edit', 'update']),
+            new Middleware('can:delete,oeuvre', only: ['destroy']),
         ];
     }
 
-    public function store(Request $request)
+    public function index(FiltreOeuvreRequest $request): View
     {
-        $this->authorize('create', Oeuvre::class);
-        Oeuvre::create($request->validate($this->regles()));
+        $filtres = $request->filtres();
+
+        return view('oeuvres.index', [
+            'oeuvres' => Oeuvre::with('studio')->filtre($filtres['status'], $filtres['annee'], $filtres['type'])->orderBy('titre')->get(),
+            'annees' => Oeuvre::orderByDesc('annee')->distinct()->pluck('annee'),
+            'filtres' => $filtres,
+        ]);
+    }
+
+    public function show(Oeuvre $oeuvre): View
+    {
+        // Chargement anticipé : le studio (avec son nombre d'œuvres) et les épisodes, sans requête de plus dans la vue
+        $oeuvre->load([
+            'studio' => fn ($requete) => $requete->withCount('oeuvres'),
+            'episodes',
+        ]);
+
+        return view('oeuvres.show', ['oeuvre' => $oeuvre, 'avis' => AvisController::avisSur($oeuvre)]);
+    }
+
+    public function create(): View
+    {
+        return view('oeuvres.create', ['studios' => Studio::orderBy('name')->get()]);
+    }
+
+    public function store(OeuvreRequest $request): RedirectResponse
+    {
+        Oeuvre::create($this->donnees($request));
 
         return redirect()->route('oeuvres.index')->with('success', 'Oeuvre créée avec succès.');
     }
 
-    public function edit(Oeuvre $oeuvre)
+    public function edit(Oeuvre $oeuvre): View
     {
-        $this->authorize('update', $oeuvre);
-        return view('oeuvres.edit', compact('oeuvre'));
+        return view('oeuvres.edit', ['oeuvre' => $oeuvre, 'studios' => Studio::orderBy('name')->get()]);
     }
 
-    public function update(Request $request, Oeuvre $oeuvre)
+    public function update(OeuvreRequest $request, Oeuvre $oeuvre): RedirectResponse
     {
-        $this->authorize('update', $oeuvre);
-        $oeuvre->update($request->validate($this->regles()));
+        $oeuvre->update($this->donnees($request, $oeuvre));
 
         return redirect()->route('oeuvres.show', $oeuvre)->with('success', 'Oeuvre modifiée avec succès.');
     }
 
-    public function destroy(Oeuvre $oeuvre)
+    public function destroy(Oeuvre $oeuvre): RedirectResponse
     {
-        $this->authorize('delete', $oeuvre);
+        $oeuvre->supprimerImageLocale();   // sinon le fichier reste sur le disque
         $oeuvre->delete();
 
         return redirect()->route('oeuvres.index')->with('success', "L'oeuvre « {$oeuvre->titre} » a été supprimée.");
+    }
+
+    /**
+     * Données validées prêtes pour create() / update().
+     * Les deux champs du formulaire pour l'image sont remplacés par la seule colonne « image ».
+     */
+    private function donnees(OeuvreRequest $request, ?Oeuvre $oeuvre = null): array
+    {
+        $donnees = Arr::except($request->validated(), ['image', 'image_fichier']);
+
+        return $donnees + $this->image($request, $oeuvre);
+    }
+
+    /**
+     * Valeur de la colonne « image » d'après le formulaire, par ordre de priorité :
+     * un fichier envoyé, une adresse saisie, la case « supprimer ».
+     * Sinon on ne renvoie rien : l'image actuelle est conservée.
+     */
+    private function image(OeuvreRequest $request, ?Oeuvre $oeuvre): array
+    {
+        if ($request->hasFile('image_fichier')) {
+            $oeuvre?->supprimerImageLocale();   // l'ancien fichier ne sert plus
+            return ['image' => $request->file('image_fichier')->store(Oeuvre::DOSSIER_IMAGES, 'public')];
+        }
+
+        if ($request->filled('image')) {
+            $oeuvre?->supprimerImageLocale();
+            return ['image' => $request->input('image')];
+        }
+
+        if ($request->boolean('supprimer_image')) {
+            $oeuvre?->supprimerImageLocale();
+            return ['image' => null];
+        }
+
+        return [];
     }
 }

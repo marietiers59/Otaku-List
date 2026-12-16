@@ -2,42 +2,37 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Oeuvre;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
+use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 
 class ProfilController extends Controller
 {
-    public function show(Request $request)
+    public function show(Request $request): View
     {
-        return view('profil.show', ['user' => $request->user()]);
+        $user = $request->user();
+        $lectures = LectureController::lecturesDe($user);
+
+        return view('profil.show', [
+            'user' => $user,
+            'lectures' => $lectures,
+            // Fenêtre d'ajout : seulement les œuvres qui ne sont pas déjà dans les lectures
+            'oeuvresAAjouter' => Oeuvre::whereNotIn('id', $lectures->pluck('id'))->orderBy('titre')->get(['id', 'titre']),
+            'avis' => AvisController::avisDe($user),
+        ]);
     }
 
-    public function edit(Request $request)
+    public function edit(Request $request): View
     {
         return view('profil.edit', ['user' => $request->user()]);
     }
 
-    public function update(Request $request)
+    /** La validation et l'enregistrement sont confiés à l'action Fortify UpdateUserProfileInformation */
+    public function update(Request $request, UpdatesUserProfileInformation $miseAJour): RedirectResponse
     {
-        $user = $request->user();
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'current_password' => ['nullable', 'required_with:password', 'current_password'],
-            'password' => ['nullable', 'confirmed', Password::defaults()],
-        ]);
-
-        $user->name = $validated['name'];
-        $user->email = $validated['email'];
-
-        if (! empty($validated['password'])) {
-            $user->password = Hash::make($validated['password']);
-        }
-
-        $user->save();
+        $miseAJour->update($request->user(), $request->only('prenom', 'nom', 'email'));
 
         return redirect()->route('profil.show')->with('success', 'Votre profil a été mis à jour.');
     }

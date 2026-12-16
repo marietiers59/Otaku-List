@@ -1,7 +1,8 @@
+@use('App\Models\Oeuvre')
 <x-layouts.app>
     <div class="mb-4 flex items-center justify-between">
         <h1 class="text-2xl font-bold">Les oeuvres</h1>
-        @can('create', \App\Models\Oeuvre::class)
+        @can('create', Oeuvre::class)
             <a href="{{ route('oeuvres.create') }}" class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
                 <i class="fa-solid fa-plus"></i> Ajouter une oeuvre
             </a>
@@ -10,10 +11,19 @@
     <form method="GET" action="{{ route('oeuvres.index') }}"
           class="mb-6 flex flex-wrap items-end gap-4 rounded bg-white p-4 shadow">
         <div>
+            <label for="type" class="block text-sm font-medium">Type</label>
+            <select id="type" name="type" class="mt-1 rounded border border-gray-300 p-2">
+                <option value="">Tous</option>
+                @foreach (Oeuvre::TYPES as $valeur => $libelle)
+                    <option value="{{ $valeur }}" @selected($filtres['type'] === $valeur)>{{ $libelle }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
             <label for="status" class="block text-sm font-medium">Statut</label>
             <select id="status" name="status" class="mt-1 rounded border border-gray-300 p-2">
                 <option value="">Tous</option>
-                @foreach (\App\Models\Oeuvre::STATUTS as $valeur => $libelle)
+                @foreach (Oeuvre::STATUTS as $valeur => $libelle)
                     <option value="{{ $valeur }}" @selected($filtres['status'] === $valeur)>{{ $libelle }}</option>
                 @endforeach
             </select>
@@ -30,7 +40,7 @@
         <button type="submit" class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
             <i class="fa-solid fa-filter"></i> Filtrer
         </button>
-        <a href="{{ route('oeuvres.index', ['status' => '', 'annee' => '']) }}" class="rounded border px-4 py-2">
+        <a href="{{ route('oeuvres.index', ['type' => '', 'status' => '', 'annee' => '']) }}" class="rounded border px-4 py-2">
             <i class="fa-solid fa-rotate-left"></i> Réinitialiser
         </a>
         <p class="ml-auto text-sm text-gray-500">{{ $oeuvres->count() }} oeuvre(s)</p>

@@ -6,6 +6,11 @@ use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
+/**
+ * Gestion des message d'erreur (succès, erreur, etc.) de manière dynamique
+ * Contient la logique du composant interactif alpine
+ */
+
 class Alert extends Component
 {
     const TYPES = [

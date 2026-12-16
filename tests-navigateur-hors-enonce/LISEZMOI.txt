@@ -1,0 +1,106 @@
+TESTS DE BOUT EN BOUT PLAYWRIGHT (HORS ÉNONCÉ) - OtakuList, groupe B4
+=====================================================================
+
+POURQUOI CE DOSSIER ?
+Ce dossier n'est PAS demandé par l'énoncé du projet. C'est un ajout de confort.
+Il vérifie toutes les fonctionnalités du site depuis le jalon 1, dans un vrai
+navigateur : un robot clique et tape à notre place, assez lentement pour qu'on
+voie à l'œil nu ce qui se passe.
+Les tests demandés par l'énoncé (PHPUnit) restent dans le dossier tests/ du projet.
+
+CONTENU
+  LISEZMOI.txt                      cette notice
+  verifier-installation.sh          vérifie que tout est prêt avant les tests
+  lancer.js                         lance les tests avec les options lent, fast, fond
+  playwright.config.js              réglages : localhost:8000, fenêtre, pauses
+  jalon1-fondations.spec.js         8 tests : pages, menu, liste, filtres, cookie
+  jalon2-authentification.spec.js  10 tests : inscription, connexion, mot de passe
+                                    oublié (Mailpit), profil, mot de passe
+  jalon3-crud-droits.spec.js       12 tests : ajout, modification, suppression
+                                    d'œuvres, droits par rôle, page Utilisateurs
+  jalon4-studios-episodes.spec.js   9 tests : studios, épisodes et leurs droits
+  outils/aide.js                    connexion, déconnexion, Mailpit, pauses
+  outils/base-de-donnees.js         sauvegarde et restauration de la base
+  outils/preparer-base.js           lancé AVANT les tests
+  outils/restaurer-base.js          lancé APRÈS les tests (ou à la main)
+  package.json, package-lock.json   paquet @playwright/test et raccourcis npm
+
+Non suivis par Git (voir le .gitignore à la racine) : node_modules/,
+test-results/, playwright-report/ et .sauvegarde-base/.
+
+LA BASE DE DONNÉES EST PROTÉGÉE
+Les tests créent, modifient et suppriment des œuvres, des épisodes et des comptes.
+À chaque lancement :
+  1. la base SQLite est copiée dans .sauvegarde-base/ ;
+  2. elle est remise à neuf (php artisan migrate:fresh --seed) pour les tests ;
+  3. après les tests, si elle a changé, la copie est remise en place.
+Au démarrage, chaque compte du seeder se connecte une seule fois et les tests
+réutilisent sa session : Laravel refuse plus de 5 connexions par minute pour
+un même compte.
+Si les tests sont interrompus (Ctrl+C), lancer :  npm run restaurer-base
+Tant que ce n'est pas fait, un nouveau lancement est refusé, pour ne pas
+écraser la sauvegarde.
+
+PRÉREQUIS (Fedora 42 Workstation)
+  - Node.js 18 ou plus et npm :  sudo dnf install nodejs npm
+  - PHP avec SQLite :            sudo dnf install php-cli php-pdo
+  - Google Chrome, ou à défaut le Chromium de Playwright :  npx playwright install chromium
+  - Le projet Laravel installé (voir le README.md à la racine), avec dans ../.env :
+      DB_CONNECTION=sqlite
+      APP_LOCALE=fr
+      FILESYSTEM_DISK=public
+  - Mailpit, pour les mails de mot de passe oublié
+
+Les blocs 1 à 3 partent de la racine du projet ; le bloc 4 se lance dans ce dossier.
+
+1. INSTALLATION (une seule fois)
+  cd tests-navigateur-hors-enonce
+  npm install
+  cd ..
+
+2. AVANT CHAQUE SÉANCE DE TESTS
+  Terminal 1 (le site) :   composer run dev
+  Terminal 2 (les mails) : mailpit
+  Après toute modification de ../.env, redémarrer composer run dev.
+
+3. VÉRIFIER L'INSTALLATION
+  Terminal 3 :
+    cd tests-navigateur-hors-enonce
+    npm run verifier
+  Chaque ligne affiche ✅ (prêt), ❌ (bloquant, avec la commande pour corriger)
+  ou ⚠️ (facultatif).
+
+4. LANCER LES TESTS (toujours depuis ce dossier)
+    npm test                       tous les tests, 0,4 s entre deux actions
+    npm test lent                  1 s entre deux actions, pour bien suivre
+    npm test fast                  aucune pause (environ 2 minutes)
+    npm test fond                  sans fenêtre : on peut travailler à côté
+    npm test fast fond             le plus rapide, sans fenêtre
+    npm test jalon3                un seul fichier (se combine : npm test fast jalon3)
+    npm test -- -g "403"           les tests dont le nom contient « 403 »
+                                   (une option qui commence par « - » se met après « -- »)
+    npm run rapport                rapport détaillé dans le navigateur
+    npm run restaurer-base         remettre la base d'avant (tests interrompus)
+  À la fin, la liste affiche ✓ ou ✘ pour chaque test et le bilan
+  « X passed, Y failed ». En cas d'échec, une capture d'écran de la page est
+  gardée dans test-results/ (elle apparaît aussi dans le rapport).
+
+CE QUI EST TESTÉ
+  Tout ce qui est développé, y compris les merge requests pas encore fusionnées
+  (traductions !47, profil !58, épisodes !60 et !61). Sur une branche qui ne
+  contient pas ces MR, les tests correspondants échouent : c'est normal.
+  Pas encore testés, car en cours de développement : médias (#38), liste des
+  épisodes sur la fiche (#37), numéros d'épisodes uniques (#36), jalon 5.
+
+EN CAS DE PROBLÈME
+  « Could not open input file: artisan »   on n'est pas à la racine du projet
+  ERR_CONNECTION_REFUSED                   le terminal 1 n'est pas lancé
+  Messages en anglais                      APP_LOCALE=fr dans ../.env,
+                                           puis redémarrer composer run dev
+  « Need to install playwright@… »         npx lancé depuis le mauvais dossier :
+                                           revenir dans tests-navigateur-hors-enonce
+  Erreur 500 au mot de passe oublié        Mailpit n'est pas lancé
+  « Une sauvegarde précédente n'a pas      npm run restaurer-base
+    été restaurée »
+
+Marie TIERS

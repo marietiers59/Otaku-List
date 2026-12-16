@@ -1,3 +1,7 @@
+<!--
+Gestion des message d'erreur (succès, erreur, etc.) de manière dynamique
+Contient le template du composant interactif alpine
+-->
 <div {{ $attributes->merge(['class' => "rounded-lg border p-4 $containerClasses"]) }}
      @if ($dismissible) x-data="{ show: true }" x-show="show" x-transition @endif>
     <div class="flex items-start gap-3">

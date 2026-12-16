@@ -1,0 +1,18 @@
+{
+  "name": "tests-navigateur-hors-enonce",
+  "version": "1.0.0",
+  "description": "Tests de bout en bout Playwright d'OtakuList, ajoutés en plus de l'énoncé",
+  "scripts": {
+    "test": "node lancer.js",
+    "rapport": "playwright show-report",
+    "verifier": "bash verifier-installation.sh",
+    "restaurer-base": "node outils/restaurer-base.js"
+  },
+  "keywords": [],
+  "author": "Marie TIERS",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  },
+  "private": true
+}

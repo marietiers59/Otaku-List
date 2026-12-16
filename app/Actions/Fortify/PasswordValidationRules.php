@@ -5,6 +5,9 @@ namespace App\Actions\Fortify;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
+/**
+ * On liste ici les conditions qu'un mot de passe doit respecter pour être accepté
+ */
 trait PasswordValidationRules
 {
     /**
