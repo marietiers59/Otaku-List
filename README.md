@@ -33,7 +33,7 @@ Les e-mails (lien de réinitialisation du mot de passe) partent vers Mailpit, qu
 
 ## Jalons
 
-Version finale, rendue le 13 décembre 2026 : étiquette [jalon-5](https://github.com/marietiers59/Otaku-List/tree/jalon-5). Le travail d'équipe (tickets, merge requests et étiquettes intermédiaires citées plus bas) s'est déroulé sur le GitLab de l'université ; ce dépôt en présente le résultat.
+Version finale, rendue le 13 décembre 2026 : [parcourir cette version](https://github.com/marietiers59/Otaku-List/tree/8f4d1092231fe14ddd0b7aabc9361452dd90a05a). Le travail d'équipe (tickets, merge requests et étiquettes intermédiaires citées plus bas) s'est déroulé sur le GitLab de l'université ; ce dépôt en présente le résultat.
 
 | Jalon | État |
 | --- | --- |
